@@ -30,7 +30,7 @@ export default function ModelPicker({ models, model, setModel }) {
 
   return (
     <div className="model-picker" ref={ref}>
-      <button className="model-btn" onClick={() => setOpen((o) => !o)}>
+      <button className="ghost-btn" onClick={() => setOpen((o) => !o)}>
         <span className="model-current">{current?.name || model}</span>
         <span className="chev">▾</span>
       </button>

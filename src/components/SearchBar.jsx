@@ -10,9 +10,7 @@ export const FOCUS_MODES = [
 
 export default function SearchBar({ onSubmit, focus, setFocus, busy, compact, autoFocus, seed }) {
   const [value, setValue] = useState('');
-  const [focusOpen, setFocusOpen] = useState(false);
   const taRef = useRef(null);
-  const wrapRef = useRef(null);
 
   useEffect(() => {
     if (autoFocus) taRef.current?.focus();
@@ -32,15 +30,6 @@ export default function SearchBar({ onSubmit, focus, setFocus, busy, compact, au
     el.style.height = Math.min(el.scrollHeight, 160) + 'px';
   }, [value]);
 
-  useEffect(() => {
-    if (!focusOpen) return undefined;
-    const close = (e) => {
-      if (!wrapRef.current?.contains(e.target)) setFocusOpen(false);
-    };
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
-  }, [focusOpen]);
-
   function submit() {
     const q = value.trim();
     if (!q || busy) return;
@@ -48,40 +37,13 @@ export default function SearchBar({ onSubmit, focus, setFocus, busy, compact, au
     setValue('');
   }
 
-  const current = FOCUS_MODES.find((f) => f.id === focus) || FOCUS_MODES[0];
-
   return (
-    <div className={`searchbar ${compact ? 'compact' : ''}`} ref={wrapRef}>
-      <div className="focus-wrap">
-        <button type="button" className="focus-btn" onClick={() => setFocusOpen((o) => !o)}>
-          <span>{current.icon}</span>
-          <span>{current.label}</span>
-          <span className="chev">▾</span>
-        </button>
-        {focusOpen && (
-          <div className="focus-menu">
-            {FOCUS_MODES.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className={`focus-item ${f.id === focus ? 'selected' : ''}`}
-                onClick={() => {
-                  setFocus(f.id);
-                  setFocusOpen(false);
-                }}
-              >
-                <span>{f.icon}</span>
-                {f.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+    <div className={`search-shell ${compact ? 'compact' : ''}`}>
       <textarea
         ref={taRef}
         rows={1}
         value={value}
-        placeholder="Stelle eine Frage oder suche etwas …"
+        placeholder="Stelle eine beliebige Frage …"
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && !e.shiftKey) {
@@ -90,16 +52,33 @@ export default function SearchBar({ onSubmit, focus, setFocus, busy, compact, au
           }
         }}
       />
-      <button
-        type="button"
-        className={`submit-btn ${busy ? 'busy' : ''}`}
-        onClick={submit}
-        disabled={busy || !value.trim()}
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 19V5M5 12l7-7 7 7" />
-        </svg>
-      </button>
+      <div className="search-controls">
+        <div className="mode-chips">
+          {FOCUS_MODES.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className={`mode-chip ${f.id === focus ? 'active' : ''}`}
+              onClick={() => setFocus(f.id)}
+            >
+              <span className="mode-icon">{f.icon}</span>
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <div className="search-actions">
+          <button type="button" className="ghost-attach" title="Anhänge: bald verfügbar" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+            </svg>
+          </button>
+          <button type="button" className="submit-btn" onClick={submit} disabled={busy || !value.trim()}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

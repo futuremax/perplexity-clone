@@ -7,11 +7,37 @@ import ModelPicker from './components/ModelPicker.jsx';
 
 const STORAGE_KEY = 'lumen.threads.v1';
 
-const EXAMPLES = [
-  'Was sind die neuesten Entwicklungen in der KI-Forschung?',
-  'Erkläre Quantencomputer einfach',
-  'Beste Wanderrouten in den Alpen im Sommer',
-  'Zusammenfassung der wichtigsten Ergebnisse des IPCC-Berichts',
+const SugIcon = ({ d }) => (
+  <svg className="sug-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d={d} />
+  </svg>
+);
+
+const SUGGESTIONS = [
+  {
+    icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-3.5-3.5',
+    title: 'Recherchieren',
+    desc: 'Aktuelle Fakten und Neuigkeiten aus dem Web',
+    query: 'Was sind die wichtigsten Entwicklungen in der KI-Forschung?',
+  },
+  {
+    icon: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',
+    title: 'Akademisch',
+    desc: 'Paper, Studien und wissenschaftliche Quellen',
+    query: 'Fasse die wichtigsten aktuellen Studien zur Wirkung von Kaffee auf die Gesundheit zusammen',
+  },
+  {
+    icon: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
+    title: 'Schreiben',
+    desc: 'Texte entwerfen, überarbeiten und verbessern',
+    query: 'Schreibe eine höfliche E-Mail, um ein Meeting um einen Tag zu verschieben',
+  },
+  {
+    icon: 'M23 7l-7 5 7 5V7zM14 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z',
+    title: 'Video',
+    desc: 'Erklärvideos und Tutorials zu Themen finden',
+    query: 'Die besten YouTube-Videos, um React von Grund auf zu lernen',
+  },
 ];
 
 export default function App() {
@@ -27,7 +53,7 @@ export default function App() {
   const [focus, setFocus] = useState('all');
   const [models, setModels] = useState([]);
   const [model, setModel] = useState(() => localStorage.getItem('lumen.model') || 'openai/gpt-4o-mini');
-  const [theme, setTheme] = useState(() => localStorage.getItem('lumen.theme') || 'dark');
+  const [theme, setTheme] = useState(() => localStorage.getItem('lumen.theme') || 'light');
   const [busy, setBusy] = useState(false);
   const [seed, setSeed] = useState(null);
 
@@ -161,15 +187,16 @@ export default function App() {
         {!activeThread ? (
           <div className="home">
             <div className="home-inner">
-              <h1 className="wordmark">
-                <span className="logo-dot" /> Lumen
-              </h1>
-              <p className="tagline">Frag alles. Antworten mit echten Quellen.</p>
+              <div className="home-wordmark">lumen</div>
               <SearchBar onSubmit={submit} focus={focus} setFocus={setFocus} busy={busy} autoFocus seed={seed} />
-              <div className="examples">
-                {EXAMPLES.map((e) => (
-                  <button key={e} className="example-chip" onClick={() => setSeed(e)}>
-                    {e}
+              <div className="suggestion-grid">
+                {SUGGESTIONS.map((s) => (
+                  <button key={s.title} className="suggestion-card" onClick={() => submit(s.query)}>
+                    <SugIcon d={s.icon} />
+                    <span className="sug-text">
+                      <span className="sug-title">{s.title}</span>
+                      <span className="sug-desc">{s.desc}</span>
+                    </span>
                   </button>
                 ))}
               </div>
@@ -212,8 +239,8 @@ function ThreadView({ thread, models, model, setModel, focus, setFocus, busy, on
       <header className="topbar">
         <ModelPicker models={models} model={model} setModel={setModel} />
         <div className="topbar-spacer" />
-        <button className="icon-btn" onClick={onNewThread}>
-          + Neuer Thread
+        <button className="ghost-btn" onClick={onNewThread}>
+          Neuer Thread
         </button>
       </header>
       <div
@@ -232,7 +259,6 @@ function ThreadView({ thread, models, model, setModel, focus, setFocus, busy, on
       </div>
       <div className="followup">
         <SearchBar compact onSubmit={onSubmit} focus={focus} setFocus={setFocus} busy={busy} />
-        <p className="followup-hint">Lumen kann Fehler machen. Prüfe die Quellen.</p>
       </div>
     </div>
   );
