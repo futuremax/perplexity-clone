@@ -36,6 +36,18 @@ npm run build
 npm start              # serviert dist/ + API auf http://localhost:8787
 ```
 
+## Docker
+
+```bash
+cp .env.example .env   # OPENROUTER_API_KEY eintragen (liegt neben docker-compose.yml)
+docker compose up -d --build
+# → http://localhost:8787
+```
+
+`docker-compose.yml` liest `OPENROUTER_API_KEY` und optional `DEFAULT_MODEL` aus der
+`.env`-Datei im Projektverzeichnis, baut das Image (Multi-Stage: Build → Runtime ohne
+Dev-Dependencies) und startet den Server mit Healthcheck auf Port 8787.
+
 ## Wie die Web-Suche funktioniert
 
 Der Server hängt bei allen Focus-Modi außer „Schreiben“ das OpenRouter-Plugin
